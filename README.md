@@ -5,7 +5,7 @@ Official **server-side** Python SDK for Imazeo.
 |                |                                                     |
 | -------------- | --------------------------------------------------- |
 | Package        | `imazeo`                                            |
-| SDK version    | `1.1.0`                                             |
+| SDK version    | `1.1.1`                                             |
 | Default API    | `v1`                                                |
 | Supported APIs | `v1`                                                |
 | Runtime        | Python **3.10+** (sync `httpx`)                     |
@@ -45,7 +45,6 @@ import os
 
 client = Imazeo(
     api_key=os.environ["IMAZEO_API_KEY"],
-    base_url=os.environ["IMAZEO_API_ORIGIN"],  # supplied API origin
     # project_id="…",  # optional; otherwise resolved via /v1/api-key/context
 )
 
@@ -155,7 +154,7 @@ except ImazeoError as error:
 ## API version vs package version
 
 - **API** path version: `v1` (configured via `api_version`)
-- **SDK** SemVer: `1.1.0`
+- **SDK** SemVer: `1.1.1`
 
 `Imazeo.api_compatibility()` reports supported API versions.
 

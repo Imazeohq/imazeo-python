@@ -1,13 +1,13 @@
 {
-  "sdkVersion": "1.0.1",
+  "sdkVersion": "1.1.1",
   "defaultApiVersion": "v1",
   "supportedApiVersions": [
     "v1"
   ],
   "openapiContractNote": "Project-scoped API-key contract: media, conversions, dynamic QR, artifacts, outputs, credit quotes and operations (API v1).",
   "generatedFromBackend": {
-    "date": "2026-11-14",
+    "date": "2026-11-26",
     "source": "Reviewed API v1 contract",
-    "sha256": "e58f06f1b8d218d38dfdd6ea050d8bb80bf0aecf42d6c8cdde56088eac655318"
+    "sha256": "8a0a8c2745b730e9c91fe657d4ab674ab76746af91c8e553b5af2923cde4c5bf"
   }
 }

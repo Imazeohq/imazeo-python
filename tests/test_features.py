@@ -35,6 +35,17 @@ def test_artifact_fields_are_multipart_text_fields():
     with client(handler) as sdk:
         assert sdk.artifacts.save(b'image', {'kind': 'qr', 'displayName': 'Company QR', 'contentType': 'image/png'}, request_snapshot={'format': 'png'})['_id'] == 'saved'
 
+def test_docx_uses_explicit_creation_path():
+    def handler(request):
+        assert request.method == 'POST'
+        assert request.url.path == '/v1/projects/project/conversions/docx'
+        assert request.url.params['renderHeaders'] == 'false'
+        assert request.headers['Idempotency-Key'] == KEY
+        assert request.headers['X-Quote-ID'] == QUOTE
+        return success({'id': 'job'})
+    with client(handler) as sdk:
+        assert sdk.conversions.docx(b'docx', {'renderHeaders': False}, idempotency_key=KEY, quote_id=QUOTE)['id'] == 'job'
+
 def test_dynamic_revision_and_scan_filters():
     def handler(request):
         if request.method == 'PATCH':
@@ -49,10 +60,15 @@ def test_dynamic_revision_and_scan_filters():
 
 def test_operation_recovery_and_list_metadata():
     def handler(request):
+        assert request.url.host == 'api.imazeo.com'
         if request.url.path.endswith('/result'):
             return success({'pages': [{'pageNumber': 1}]})
+        if request.url.path.endswith('/outputs/summary'):
+            assert request.url.params['scope'] == 'generated'
+            return success({'total': 11})
         return success([{'id': 'output'}], {'page': 2, 'limit': 10, 'total': 11, 'pages': 2})
     with client(handler) as sdk:
         assert sdk.operations.result('operation') == {'pages': [{'pageNumber': 1}]}
+        assert sdk.outputs.summary('generated')['total'] == 11
         result = sdk.outputs.list({'page': 2, 'limit': 10})
         assert (result.page, result.total, result.pages, result.request_id) == (2, 11, 2, 'request')
