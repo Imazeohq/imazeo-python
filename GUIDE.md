@@ -17,16 +17,15 @@ in protected server configuration. The SDK uses https://api.imazeo.com by defaul
 Pass the origin option to connect to a different API host. Use HTTPS outside
 loopback. GET /v1/api-key/context returns the project ID and key ID.
 
-The Main site's documentation paths, served by your configured Main origin, are:
-/docs/getting-started/, /docs/authentication/ and /docs/projects/.
-These paths are site-relative; this guide does not assume a live production domain.
+Use the [getting started guide](https://imazeo.com/docs/getting-started/) to set
+up a project. [API key authentication](https://imazeo.com/docs/authentication/)
+covers creating and using your key.
 
 ## 2. Generate a QR code and render a delivery note
 
-The following example uses the `imazeo` package. Obtain the original two-page synthetic
-delivery-note.pdf from the Main site's /examples/assets/delivery-note.pdf and put it
-in the working directory. The event URL is fictional. Run only against your configured
-API deployment with the required entitlements and credits.
+Download the [sample delivery note](https://imazeo.com/examples/assets/delivery-note.pdf)
+as `delivery-note.pdf` in your working directory. The example generates a QR code
+for a sample URL and renders both PDF pages to PNG. Processing uses your project credits.
 
 ```python
 import os
@@ -138,10 +137,6 @@ operations.
 
 ## Processing, conversions and dynamic QR
 
-DOCX creation uses `POST /v1/projects/{projectId}/conversions/docx`, matching the
-explicit XLSX, PPTX and website engine paths. The bare conversion path is for
-listing jobs, not creating DOCX jobs.
-
 Get a credit quote before creating a conversion. Quote kinds are `docx.render`,
 `xlsx.render`, `pptx.render` and `website.capture`, each with `units: 1` for a
 single selected page, sheet, slide or website image. Conversion creation requires
@@ -189,8 +184,9 @@ optional `requestSnapshot`/`sourceImageId`. Upload-save kinds are `qr`, `barcode
 `pdf_render`, `pdf_merge`, `pdf_extract` and `image_transform`. Use conversion
 save for document and website job outputs. Artifact and output lists return
 pagination metadata and do not fetch additional pages automatically. Artifact
-filters are `q` and `kind`; output filters are `q` and `type`; dynamic QR lists
-use `search` and `status`. Conversion lists return up to 50 jobs for one engine.
+filters are `q` and `kind`. Output lists support `q`, `type` and `scope`.
+Use `scope: generated` for generated outputs in lists and counts. Dynamic QR
+lists use `search` and `status`. Conversion lists return up to 50 jobs for one engine.
 
 ### Capture a website
 

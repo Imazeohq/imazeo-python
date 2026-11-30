@@ -1,21 +1,10 @@
 # imazeo
 
-Official **server-side** Python SDK for Imazeo.
+Official server-side Python SDK for Imazeo API v1. Transform images, work
+with PDFs, render Office documents and public websites, generate QR codes and
+barcodes, and manage saved outputs within an Imazeo project.
 
-|                |                                                     |
-| -------------- | --------------------------------------------------- |
-| Package        | `imazeo`                                            |
-| SDK version    | `1.1.1`                                             |
-| Default API    | `v1`                                                |
-| Supported APIs | `v1`                                                |
-| Runtime        | Python **3.10+** (sync `httpx`)                     |
-| Registry       | [PyPI](https://pypi.org/project/imazeo/)            |
-| Source         | [GitHub](https://github.com/Imazeohq/imazeo-python) |
-
-> **Security:** Secret API keys (`X-API-Key`) are for trusted servers only.
-> Do **not** ship this client with a secret key in browsers or client apps.
-
-Integration contract and learning path: [GUIDE.md](GUIDE.md).
+**Requires Python 3.10+.** [PyPI](https://pypi.org/project/imazeo/) · [API documentation](https://imazeo.com/docs/)
 
 ## Install
 
@@ -23,58 +12,35 @@ Integration contract and learning path: [GUIDE.md](GUIDE.md).
 pip install imazeo
 ```
 
-Requires Python 3.10+. Create a project API key in the
-[Imazeo Customer portal](https://app.imazeo.com).
-Default API origin is `https://api.imazeo.com` (override with `base_url` when needed).
-
-## Learning path
-
-Read the self-contained [integration guide](GUIDE.md) for project/key setup,
-language examples, PDF response types, pagination, output retention, troubleshooting
-and production practices.
-
-The default HTTP client refuses redirects so credentials stay on the configured
-API origin.
+Create a project API key in the [Imazeo customer portal](https://app.imazeo.com/)
+and set `IMAZEO_API_KEY` in your server environment. The SDK connects to
+`https://api.imazeo.com` and discovers the project for the key by default.
 
 ## Quick start
 
 ```python
-from pathlib import Path
-from imazeo import Imazeo
 import os
+from pathlib import Path
 
-client = Imazeo(
-    api_key=os.environ["IMAZEO_API_KEY"],
-    # project_id="…",  # optional; otherwise resolved via /v1/api-key/context
-)
+from imazeo import Imazeo
 
-qr = client.qr.generate({
-    "content": "https://imazeo.com",
-    "format": "png",
-    "size": 256,
-})
-Path("qr.png").write_bytes(qr.data)
-client.close()
-```
-
-Or use as a context manager:
-
-```python
 with Imazeo(api_key=os.environ["IMAZEO_API_KEY"]) as client:
-    ctx = client.context.get()
-    print(ctx["projectId"], ctx["keyId"])
+    qr = client.qr.generate({
+        "content": "https://imazeo.com",
+        "format": "png",
+        "size": 256,
+    })
+    Path("qr.png").write_bytes(qr.data)
 ```
 
-## Authentication
+## API keys
 
-```python
-Imazeo(api_key=os.environ["IMAZEO_API_KEY"])
-```
-
-Sends `X-API-Key` only. Never send `Authorization` together with an API key
-(backend rejects that combination).
+Keep the project key in server-side configuration. The SDK sends it in
+`X-API-Key` and refuses redirects by default to keep it on the configured origin.
 
 ## Resources
+
+Available tools and limits depend on your project plan.
 
 | Resource               | Methods                                                                                               |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -112,7 +78,7 @@ out = client.transforms.create({
 
 ```python
 out = client.transforms.create({
-    "url": "https://example.com/image.jpg",
+    "url": "https://imazeo.com/examples/assets/field-notebook.png",
     "transform": {"width": 640, "format": "jpeg"},
 })
 ```
@@ -151,17 +117,16 @@ except ImazeoError as error:
 | `app_name`    | —                        | Appended to User-Agent                 |
 | `transport`   | —                        | Optional `httpx.BaseTransport` (tests) |
 
-## API version vs package version
+## API version
 
 - **API** path version: `v1` (configured via `api_version`)
-- **SDK** SemVer: `1.1.1`
 
 `Imazeo.api_compatibility()` reports supported API versions.
 
-## Not included
+## Integration guide
 
-Portal JWT APIs (projects CRUD, API-key management, usage, plans, tickets, auth),
-admin APIs, tool-artifacts, outputs, and browser secret-key usage.
+See the [integration guide](https://github.com/Imazeohq/imazeo-python/blob/main/GUIDE.md) for image processing, multi-page PDF
+responses, conversion jobs, dynamic QR, pagination and output retention.
 
 ## Development
 
@@ -169,10 +134,6 @@ admin APIs, tool-artifacts, outputs, and browser secret-key usage.
 pip install -e ".[dev]"
 pytest
 ```
-
-## License
-
-MIT
 
 ## Barcode and PDF notes
 
@@ -185,3 +146,7 @@ and image hue must be integers.
 ```python
 client.barcodes.generate({'type': 'code128', 'content': 'IMAZEO-2026', 'format': 'svg', 'includeText': False})
 ```
+
+## License
+
+MIT

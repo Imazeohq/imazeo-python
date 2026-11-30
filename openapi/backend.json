@@ -9329,6 +9329,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": ["all", "generated"]
+            }
           }
         ],
         "responses": {
@@ -9630,6 +9640,16 @@
                   "$ref": "#/components/schemas/Object"
                 }
               ]
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": ["all", "generated"]
             }
           },
           {
@@ -15789,18 +15809,20 @@
             }
           },
           {
-            "name": "userId",
+            "name": "status",
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": ["active", "paused", "deleted"]
             }
           },
           {
-            "name": "projectId",
+            "name": "search",
             "required": false,
             "in": "query",
             "schema": {
+              "maxLength": 100,
               "type": "string"
             }
           }

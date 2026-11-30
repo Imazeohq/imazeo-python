@@ -1,11 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Changed
-
-- DOCX uploads use `POST /v1/projects/{projectId}/conversions/docx`.
-
 ## 1.1.0
 
 ### Added
