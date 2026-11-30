@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "imazeo"
-version = "1.1.1"
+version = "1.1.2"
 description = "Official Imazeo Python SDK for image transforms, PDF tools, document conversions, website capture, static and dynamic QR codes, barcodes, and saved outputs"
 readme = "README.md"
 license = "MIT"
