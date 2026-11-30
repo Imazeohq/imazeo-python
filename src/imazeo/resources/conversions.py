@@ -22,7 +22,7 @@ class ConversionsResource(ProjectResource):
         return self._http.request_json('POST', self._url('conversions', 'website', query=options), body={'url': url}, headers=processing_headers(idempotency_key, quote_id)).data
     def _upload(self, engine: str, source: UploadSource, options: dict | None, idempotency_key: str, quote_id: str) -> ConversionJob:
         prepared = prepare_upload(source, filename='document.' + engine)
-        parts = ('conversions',) if engine == 'docx' else ('conversions', engine)
+        parts = ('conversions', engine)
         return self._http.request_multipart_json('POST', self._url(*parts, query=options), files=[('file', (prepared.filename, prepared.data, prepared.content_type))], upload_length=prepared.byte_length, headers=processing_headers(idempotency_key, quote_id)).data
     def docx(self, source: UploadSource, options: DocxOptions | None = None, *, idempotency_key: str, quote_id: str) -> ConversionJob:
         return self._upload('docx', source, options, idempotency_key, quote_id)
