@@ -1,10 +1,8 @@
-# imazeo (Python) — agent notes
+# Imazeo Python SDK maintenance
 
-Independent public package for the Imazeo API-key client.
+This repository ships the independent [imazeo package](https://pypi.org/project/imazeo/). Keep it scoped to project API keys on API v1. Customer sessions and administrative endpoints are outside the client.
 
-- Contract: published API `v1` (see [GUIDE.md](GUIDE.md))
-- Scope: project API-key context, media, credit quotes, operations, conversions, dynamic QR, artifacts and outputs
-- Do not add admin or customer JWT portal APIs
-- Do not publish without maintainer approval — see [RELEASE.md](RELEASE.md)
-- Never commit PyPI tokens
-- Release: `$env:RELEASE_MODE="true"; npm run release` (syncs `pyproject.toml` + `version.py`); Actions publishes via Trusted Publishing
+- Review the [contract](openapi/README.md), controllers and validators together. Preserve Python 3.10 compatibility, existing method signatures, snake_case keyword arguments and API field names in dictionaries.
+- Keep credentials and uploaded contents out of URLs and error output. Use HTTPX mock transports for tests. Check multipart field names, order, counts and file bytes.
+- Update the [integration guide](GUIDE.md), examples, public type exports and tests alongside behavior changes. Run the [package checks](RELEASE.md#verification).
+- Keep [release history](CHANGELOG.md) tied to published PyPI distributions. Obtain maintainer approval before tagging or publishing. Keep registry credentials out of the repository.

@@ -1,22 +1,27 @@
-# imazeo
+# Imazeo Python SDK
 
-Official server-side Python SDK for Imazeo API v1. Transform images, work
-with PDFs, render Office documents and public websites, generate QR codes and
-barcodes, and manage saved outputs within an Imazeo project.
+[![PyPI version](https://img.shields.io/pypi/v/imazeo)](https://pypi.org/project/imazeo/)
+[![Python versions on PyPI](https://img.shields.io/pypi/pyversions/imazeo)](https://pypi.org/project/imazeo/)
+[![SDK verification](https://github.com/Imazeohq/imazeo-python/actions/workflows/ci.yml/badge.svg)](https://github.com/Imazeohq/imazeo-python/actions/workflows/ci.yml)
+[![License](https://img.shields.io/pypi/l/imazeo)](https://github.com/Imazeohq/imazeo-python/blob/main/LICENSE)
 
-**Requires Python 3.10+.** [PyPI](https://pypi.org/project/imazeo/) · [API documentation](https://imazeo.com/docs/)
+Use Imazeo from a Python server to transform images, process PDFs, convert documents, capture websites, generate QR codes and barcodes, and manage saved files.
+
+[SDK documentation](https://imazeo.com/docs/sdks/) · [Integration guide](https://github.com/Imazeohq/imazeo-python/blob/main/GUIDE.md) · [API reference](https://imazeo.com/docs/api-reference/) · [Source and examples](https://github.com/Imazeohq/imazeo-python)
 
 ## Install
 
-```bash
-pip install imazeo
+Use Python 3.10 or later.
+
+```sh
+python -m pip install imazeo
 ```
 
-Create a project API key in the [Imazeo customer portal](https://app.imazeo.com/)
-and set `IMAZEO_API_KEY` in your server environment. The SDK connects to
-`https://api.imazeo.com` and discovers the project for the key by default.
+Create a [project API key](https://imazeo.com/docs/authentication/) and store it in your server environment as `IMAZEO_API_KEY`. Keep keys out of client applications, source control and logs.
 
-## Quick start
+## Create a QR code
+
+This script writes a PNG to the current directory. Use an unused output name before running it. Processing can consume project credits.
 
 ```python
 import os
@@ -24,129 +29,40 @@ from pathlib import Path
 
 from imazeo import Imazeo
 
+output = Path("docs.png")
+if output.exists():
+    raise FileExistsError(output)
+
 with Imazeo(api_key=os.environ["IMAZEO_API_KEY"]) as client:
     qr = client.qr.generate({
-        "content": "https://imazeo.com",
+        "content": "https://imazeo.com/docs/",
         "format": "png",
-        "size": 256,
+        "size": 384,
     })
-    Path("qr.png").write_bytes(qr.data)
+
+with output.open("xb") as stream:
+    stream.write(qr.data)
 ```
 
-## API keys
+The synchronous client uses HTTPX and sends `X-API-Key` to `https://api.imazeo.com` over API `v1`. It resolves the key's project on first use and caches the ID for that client. Supply `project_id` if you already know it.
 
-Keep the project key in server-side configuration. The SDK sends it in
-`X-API-Key` and refuses redirects by default to keep it on the configured origin.
+## Choose a resource
 
-## Resources
+| Goal | Client resource |
+| --- | --- |
+| Upload originals, resize images and retrieve cached results | `images`, `transforms` |
+| Inspect documents, work with pages and create PDFs | `pdf` |
+| Generate static codes and manage editable QR destinations | `qr`, `barcodes`, `dynamic_codes` |
+| Run Office or website image jobs | `conversions` |
+| Estimate costs and recover interrupted operations | `credits`, `operations` |
+| Save and retrieve generated files | `artifacts`, `outputs` |
 
-Available tools and limits depend on your project plan.
+For version-specific methods and examples, use the `GUIDE.md` bundled with your installed package. To print it from Python, run `from importlib.resources import files` followed by `print(files("imazeo").joinpath("GUIDE.md").read_text(encoding="utf-8"))`.
 
-| Resource               | Methods                                                                                               |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `client.context`       | `get()` → project/key IDs                                                                             |
-| `client.images`        | `upload`, `list` (`page`/`limit`/`q`), `get`, `delete`, `download`                                    |
-| `client.transforms`    | `create`, `list`, `get`, `download` (`if_none_match` → `not_modified`), `delete`                      |
-| `client.qr`            | `generate`                                                                                            |
-| `client.barcodes`      | `generate`                                                                                            |
-| `client.pdf`           | `info`, `render`, `merge`, `extract`                                                                  |
-| `client.credits`       | Quote processing credits for an operation and measurable units                                        |
-| `client.operations`    | Get status, look up by kind/key, and recover a temporary result                                       |
-| `client.conversions`   | DOCX, XLSX, PPTX and website jobs: capabilities, submit, list, lookup, get, cancel, download and save |
-| `client.dynamic_codes` | Capabilities, create, list, get, edit, scan analytics and CSV export                                  |
-| `client.artifacts`     | Save preview bytes, list, get, download and delete private artifacts                                  |
-| `client.outputs`       | List project outputs and retrieve counts by type                                                      |
+## Handling failures
 
-### Upload + transform
-
-```python
-image = client.images.upload(
-    photo_bytes,
-    filename="photo.jpg",
-    content_type="image/jpeg",
-)
-
-out = client.transforms.create({
-    "imageId": image["_id"],
-    "mode": "EPHEMERAL",
-    "transform": {"width": 1200, "format": "webp", "quality": 85},
-})
-# out.data → bytes
-```
-
-### Remote URL transform
-
-```python
-out = client.transforms.create({
-    "url": "https://imazeo.com/examples/assets/field-notebook.png",
-    "transform": {"width": 640, "format": "jpeg"},
-})
-```
-
-### PDF
-
-```python
-info = client.pdf.info(pdf_bytes)
-page = client.pdf.render(pdf_bytes, {"pages": "1", "format": "png"})
-merged = client.pdf.merge([pdf_a, pdf_b])
-extracted = client.pdf.extract(pdf_bytes, {"pages": "1,2"})
-```
-
-## Errors
-
-```python
-from imazeo import ImazeoError, RateLimitError
-
-try:
-    client.images.get(image_id)
-except RateLimitError as error:
-    print(error.code, error.request_id)
-except ImazeoError as error:
-    print(error.status, error.code, error.message)
-```
-
-## Configuration
-
-| Option        | Default                  | Notes                                  |
-| ------------- | ------------------------ | -------------------------------------- |
-| `api_key`     | required                 | Secret key                             |
-| `project_id`  | from context             | Path project                           |
-| `base_url`    | `https://api.imazeo.com` | Origin only; `/v1` stripped if present |
-| `api_version` | `v1`                     | Allowlisted                            |
-| `timeout_ms`  | `60000`                  | PDF uses 120s; QR/barcode 30s          |
-| `app_name`    | —                        | Appended to User-Agent                 |
-| `transport`   | —                        | Optional `httpx.BaseTransport` (tests) |
-
-## API version
-
-- **API** path version: `v1` (configured via `api_version`)
-
-`Imazeo.api_compatibility()` reports supported API versions.
-
-## Integration guide
-
-See the [integration guide](https://github.com/Imazeohq/imazeo-python/blob/main/GUIDE.md) for image processing, multi-page PDF
-responses, conversion jobs, dynamic QR, pagination and output retention.
-
-## Development
-
-```bash
-pip install -e ".[dev]"
-pytest
-```
-
-## Barcode and PDF notes
-
-Barcode generation requires `type` and string `content`. Optional `format` is
-`png` or `svg` (default `png`); `includeText` defaults to `true`.
-PDF merge uploads files in order as repeated multipart `file` parts.
-Omit optional fields to use API defaults. Integer fields such as barcode scale
-and image hue must be integers.
-
-```python
-client.barcodes.generate({'type': 'code128', 'content': 'IMAZEO-2026', 'format': 'svg', 'includeText': False})
-```
+Catch `imazeo.ImazeoError` to inspect `status`, `code` and `request_id`. Network failures may lack an HTTP status. Include the request ID when reporting a failure and omit credentials, customer data and private URLs. See [API errors](https://imazeo.com/docs/errors/).
 
 ## License
 
-MIT
+[MIT](https://github.com/Imazeohq/imazeo-python/blob/main/LICENSE)

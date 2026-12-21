@@ -32,9 +32,14 @@ if (!nextVersionPy.includes(`SDK_VERSION: Final = "${version}"`)) {
 }
 writeFileSync(versionPyPath, nextVersionPy, 'utf8');
 
+const metaPath = join(root, 'openapi', 'contract-meta.json');
+const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
+meta.sdkVersion = version;
+writeFileSync(metaPath, JSON.stringify(meta, null, 2) + '\n', 'utf8');
+
 const add = spawnSync(
   'git',
-  ['add', 'pyproject.toml', 'src/imazeo/version.py', 'package.json'],
+  ['add', 'pyproject.toml', 'src/imazeo/version.py', 'package.json', 'openapi/contract-meta.json'],
   {
     cwd: root,
     stdio: 'inherit',

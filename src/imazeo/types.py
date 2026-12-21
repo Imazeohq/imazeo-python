@@ -95,13 +95,11 @@ class TrimSpec(TypedDict):
     threshold: int
 
 
-class TransformSpec(TypedDict, total=False):
+class ImagePdfTransform(TypedDict, total=False):
     width: int
     height: int
     fit: FitMode
     crop: CropSpec
-    format: ImageFormat
-    quality: int
     rotate: RotateDegrees
     flip: bool
     flop: bool
@@ -118,6 +116,11 @@ class TransformSpec(TypedDict, total=False):
     extend: ExtendSpec
     background: str
     position: Position
+
+
+class TransformSpec(ImagePdfTransform, total=False):
+    format: ImageFormat
+    quality: int
 
 
 class TransformRequest(TypedDict, total=False):
@@ -206,16 +209,42 @@ class BarcodeGenerateInput(_BarcodeRequired, total=False):
     background: str
 
 
-class PdfPageInfo(TypedDict):
+class _PageDimensions(TypedDict):
     pageNumber: int
     width: float
     height: float
 
 
-class PdfInfo(TypedDict):
+class PdfPageInfo(_PageDimensions, total=False):
+    rotation: Literal[0, 90, 180, 270]
+
+
+class PdfInspectionDetails(TypedDict):
+    title: str
+    author: str
+    subject: str
+    keywords: str
+    signed: bool
+    fileBytes: int
+    version: str
+    creator: str
+    producer: str
+    createdAt: str | None
+    modifiedAt: str | None
+    formType: Literal["none", "acroform", "xfa"]
+    tagged: bool
+    linearized: bool
+    portfolio: bool
+
+
+class _PdfInfoRequired(TypedDict):
     pageCount: int
     encrypted: bool
     pages: list[PdfPageInfo]
+
+
+class PdfInfo(_PdfInfoRequired, total=False):
+    details: PdfInspectionDetails
 
 
 class PdfRenderOptions(TypedDict, total=False):

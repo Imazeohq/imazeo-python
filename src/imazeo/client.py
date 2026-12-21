@@ -11,6 +11,7 @@ from imazeo.resources.artifacts import ArtifactsResource
 from imazeo.resources.conversions import ConversionsResource
 from imazeo.resources.barcodes import BarcodesResource
 from imazeo.resources.context import ContextResource
+from imazeo.resources.html import HtmlResource
 from imazeo.resources.images import ImagesResource
 from imazeo.resources.pdf import PdfResource
 from imazeo.resources.qr import QrResource
@@ -71,6 +72,7 @@ class Imazeo:
         self.dynamic_codes = DynamicCodesResource(self._http, self.resolve_project_id)
         self.artifacts = ArtifactsResource(self._http, self.resolve_project_id)
         self.conversions = ConversionsResource(self._http, self.resolve_project_id)
+        self.html = HtmlResource(self._http, self.resolve_project_id)
         self.pdf = PdfResource(self._http, self.resolve_project_id)
 
     @classmethod

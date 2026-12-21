@@ -5,7 +5,7 @@
  *   $env:RELEASE_MODE="true"; npm run release
  *
  * Interactive bump + GitHub Release via release-it.
- * Syncs package.json → pyproject.toml + version.py, then commit/tag/push.
+ * Syncs package.json → pyproject.toml, version.py and contract metadata, then commit/tag/push.
  * PyPI publish is handled by .github/workflows/publish.yml (OIDC).
  */
 

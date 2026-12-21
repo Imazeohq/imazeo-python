@@ -33,6 +33,7 @@ jobs:
           python -m pip install '.[dev]' build
           python -m pytest
           python -m build
+          python scripts/check-dist.py
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
