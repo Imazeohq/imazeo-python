@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Local pre-release checks. Pytest runs only when deps are importable. */
+/** Local pre-release checks. Verify release metadata and run the offline test suite. */
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,8 +32,7 @@ const deps = spawnSync('python', ['-c', 'import pytest, httpx'], {
 });
 
 if (deps.error || deps.status !== 0) {
-  console.log('pre-release-check: skipping pytest');
-  process.exit(0);
+  fail('pytest and httpx are required to verify the SDK');
 }
 
 run('python', ['-m', 'pytest']);

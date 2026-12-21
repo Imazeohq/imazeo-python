@@ -14,3 +14,7 @@ __pycache__/
 venv/
 build/
 *.whl
+.env
+.env.*
+.pypirc
+requirements-audit.txt

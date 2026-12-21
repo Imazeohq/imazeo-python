@@ -1,11 +1,11 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "imazeo"
 version = "1.1.2"
-description = "Official Imazeo Python SDK for image transforms, PDF tools, document conversions, website capture, static and dynamic QR codes, barcodes, and saved outputs"
+description = "Official Imazeo Python SDK for image transforms, PDF editing, OCR, Office and web conversions, HTML capture, QR codes, barcodes and saved outputs"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -15,6 +15,8 @@ keywords = [
   "images",
   "transforms",
   "pdf",
+  "ocr",
+  "html-to-pdf",
   "qr",
   "barcode",
   "conversions",
@@ -26,12 +28,12 @@ keywords = [
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Typing :: Typed",
 ]
 dependencies = [
@@ -39,8 +41,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://pypi.org/project/imazeo/"
-Documentation = "https://github.com/Imazeohq/imazeo-python#readme"
+Homepage = "https://imazeo.com/docs/sdks/"
+Documentation = "https://imazeo.com/docs/"
 Repository = "https://github.com/Imazeohq/imazeo-python"
 Issues = "https://github.com/Imazeohq/imazeo-python/issues"
 
@@ -49,8 +51,8 @@ dev = [
   "pytest>=8.0",
 ]
 
-[tool.hatch.build.targets.wheel.sources]
-"src" = ""
+[tool.hatch.build.targets.wheel]
+packages = ["src/imazeo"]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -70,4 +72,10 @@ pythonpath = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "openapi/backend.json" = "imazeo/openapi/backend.json"
+"openapi/contract-meta.json" = "imazeo/openapi/contract-meta.json"
 "GUIDE.md" = "imazeo/GUIDE.md"
+"examples/_common.py" = "imazeo/examples/_common.py"
+"examples/html_report.py" = "imazeo/examples/html_report.py"
+"examples/pdf_pages.py" = "imazeo/examples/pdf_pages.py"
+"examples/qr.py" = "imazeo/examples/qr.py"
+"examples/upload_transform.py" = "imazeo/examples/upload_transform.py"

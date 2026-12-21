@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import quote, urlencode, urlparse
 
@@ -28,7 +29,7 @@ class JsonSuccess:
 
 @dataclass(slots=True)
 class TransportConfig:
-    api_key: str
+    api_key: str = field(repr=False)
     base_url: str
     api_version: ApiVersion
     timeout_ms: int
@@ -177,8 +178,6 @@ class HttpTransport:
         headers: dict[str, str] | None = None,
         timeout_ms: int | None = None,
     ) -> JsonSuccess:
-        import json
-
         req_headers = self._base_headers(accept="application/json", extra=headers)
         content: bytes | None = None
         if body is not None:
@@ -203,8 +202,6 @@ class HttpTransport:
         raw_content = content
         if body is not None:
             req_headers.setdefault("Content-Type", "application/json")
-            import json
-
             raw_content = json.dumps(body).encode("utf-8")
         response = self._send(
             method,
@@ -232,7 +229,7 @@ class HttpTransport:
                 pdf_page=_num_header(response.headers, "x-pdf-page"),
                 not_modified=True,
             )
-        if response.is_error:
+        if not response.is_success:
             raise self._error_from_response(response)
         return self._binary_from_response(response)
 
@@ -278,9 +275,31 @@ class HttpTransport:
             files=files,
             timeout_ms=timeout_ms,
         )
-        if response.is_error:
+        return self._media_response(response)
+
+    def request_media(
+        self,
+        method: str,
+        url: str,
+        *,
+        body: object = None,
+        headers: dict[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> BinaryResult | JsonSuccess:
+        req_headers = self._base_headers(accept="*/*", extra=headers)
+        content = None
+        if body is not None:
+            req_headers["Content-Type"] = "application/json"
+            content = json.dumps(body, allow_nan=False).encode()
+        response = self._send(
+            method, url, headers=req_headers, content=content, timeout_ms=timeout_ms
+        )
+        return self._media_response(response)
+
+    def _media_response(self, response: httpx.Response) -> BinaryResult | JsonSuccess:
+        if not response.is_success:
             raise self._error_from_response(response)
-        ct = response.headers.get("content-type", "")
+        ct = response.headers.get("content-type", "").lower()
         if "application/json" in ct:
             return self._parse_json_envelope(response)
         return self._binary_from_response(response)
@@ -311,6 +330,11 @@ class HttpTransport:
         files: list[tuple[str, tuple[str | None, bytes, str]]] | None = None,
         timeout_ms: int | None = None,
     ) -> httpx.Response:
+        if any(c in value for value in headers.values() for c in "\r\n\0"):
+            raise ValueError("Invalid HTTP header value")
+        for _, (filename, _, mime) in files or []:
+            if any(c in (filename or "") or c in mime for c in "\r\n\0"):
+                raise ValueError("Invalid multipart filename or content type")
         try:
             return self._client.request(
                 method,
@@ -318,6 +342,7 @@ class HttpTransport:
                 headers=headers,
                 content=content,
                 files=files,
+                follow_redirects=False,
                 timeout=self._timeout(timeout_ms),
             )
         except httpx.TimeoutException as exc:
@@ -354,7 +379,7 @@ class HttpTransport:
         try:
             payload = response.json()
         except ValueError as exc:
-            if response.is_error:
+            if not response.is_success:
                 raise map_http_error(
                     status=response.status_code,
                     message=response.reason_phrase or "Request failed",
@@ -365,7 +390,7 @@ class HttpTransport:
                 request_id=request_id,
                 cause=exc,
             ) from exc
-        if response.is_error:
+        if not response.is_success:
             raise self._error_from_payload(response.status_code, payload, request_id)
         if (
             not isinstance(payload, dict)
@@ -377,7 +402,7 @@ class HttpTransport:
                 message="Unexpected success envelope",
                 request_id=request_id,
             )
-        meta = payload.get("meta") or {}
+        meta = payload["meta"] if isinstance(payload.get("meta"), dict) else {}
         return JsonSuccess(
             data=payload["data"],
             meta={
@@ -422,6 +447,8 @@ class HttpTransport:
 
 
 def _encode_segment(segment: str) -> str:
+    if segment in ("", ".", ".."):
+        raise ValueError("Invalid API path segment")
     return quote(segment, safe="")
 
 
@@ -430,6 +457,8 @@ def build_query(params: dict[str, Any]) -> str:
     for key, value in params.items():
         if value is None or value == "":
             continue
+        if not isinstance(value, (str, int, float)):
+            raise ValueError("Query parameters must be scalar values")
         if isinstance(value, bool):
             items.append((key, "true" if value else "false"))
         else:

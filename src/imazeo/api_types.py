@@ -1,8 +1,11 @@
 """API-key request and response models."""
 from __future__ import annotations
-from typing import Literal, TypedDict, TYPE_CHECKING
+
+from typing import TYPE_CHECKING, Literal, TypedDict
+
 if TYPE_CHECKING:
     from imazeo.types import QrGenerateInput
+
 
 class _CodeDesignRequired(TypedDict):
     schemaVersion: Literal[1]
@@ -39,11 +42,9 @@ class CodeDesign(_CodeDesignRequired, total=False):
     logoImageId: str
 
 
-class DocxOptions(TypedDict, total=False):
+class DocxPdfOptions(TypedDict, total=False):
     page: int
     scale: float
-    format: Literal['png', 'jpeg', 'webp']
-    quality: int
     fitSinglePage: bool
     honorWordPageBreaks: bool
     renderHeaders: bool
@@ -60,11 +61,14 @@ class DocxOptions(TypedDict, total=False):
     renderChanges: bool
 
 
-class XlsxOptions(TypedDict, total=False):
-    page: int
-    scale: float
+class DocxOptions(DocxPdfOptions, total=False):
     format: Literal['png', 'jpeg', 'webp']
     quality: int
+
+
+class XlsxPdfOptions(TypedDict, total=False):
+    page: int
+    scale: float
     engine: Literal['xlsx']
     sheet: int
     renderMode: Literal['sheet', 'print']
@@ -73,20 +77,24 @@ class XlsxOptions(TypedDict, total=False):
     paperSize: Literal['saved', 'A3', 'A4', 'A5', 'Letter', 'Legal', 'Tabloid', 'B5']
 
 
-class PptxOptions(TypedDict, total=False):
-    page: int
-    scale: float
+class XlsxOptions(XlsxPdfOptions, total=False):
     format: Literal['png', 'jpeg', 'webp']
     quality: int
+
+
+class PptxPdfOptions(TypedDict, total=False):
+    page: int
+    scale: float
     engine: Literal['pptx']
 
 
-class WebsiteOptions(TypedDict, total=False):
-    page: int
-    scale: float
+class PptxOptions(PptxPdfOptions, total=False):
     format: Literal['png', 'jpeg', 'webp']
     quality: int
-    engine: Literal['website']
+
+
+class PdfCaptureSelection(TypedDict, total=False):
+    scale: float
     mode: Literal['viewport', 'fullPage', 'element', 'clip']
     width: int
     height: int
@@ -104,6 +112,13 @@ class WebsiteOptions(TypedDict, total=False):
     reducedMotion: bool
     waitUntil: Literal['load', 'domcontentloaded', 'networkidle2']
     waitMs: int
+
+
+class WebsiteOptions(PdfCaptureSelection, total=False):
+    page: int
+    format: Literal['png', 'jpeg', 'webp']
+    quality: int
+    engine: Literal['website']
 
 
 class ConversionCapabilities(TypedDict):
@@ -240,10 +255,37 @@ class ScanRecent(TypedDict):
     accept: str | None
 
 
+QuoteKind = Literal[
+    "code.qr", "code.barcode", "pdf.info", "pdf.render",
+    "pdf.merge", "pdf.extract", "pdf.compress", "pdf.flatten",
+    "pdf.repair", "pdf.text", "pdf.images", "pdf.ocr",
+    "pdf.pdfa", "pdf.metadata", "pdf.form-fields", "pdf.organize",
+    "pdf.watermark", "pdf.page-numbers", "pdf.crop", "pdf.resize",
+    "pdf.split", "pdf.protect", "pdf.unlock", "pdf.redact",
+    "image.transform", "image.to-pdf", "docx.render", "xlsx.render",
+    "pptx.render", "website.capture", "html.capture", "pdf.html-to-pdf",
+    "pdf.website-to-pdf", "docx.to-pdf", "xlsx.to-pdf", "pptx.to-pdf",
+]
+
+ProcessingKind = QuoteKind | Literal["remote.fetch"]
+
+ArtifactKind = Literal[
+    "qr", "barcode", "pdf_render", "pdf_merge",
+    "pdf_extract", "pdf_compress", "pdf_flatten", "pdf_repair",
+    "pdf_text", "pdf_images", "pdf_ocr", "pdf_pdfa",
+    "pdf_metadata", "pdf_form_fields", "pdf_organize", "pdf_watermark",
+    "pdf_page_numbers", "pdf_crop", "pdf_resize", "pdf_split",
+    "pdf_protect", "pdf_unlock", "pdf_redact", "pdf_html",
+    "pdf_website", "pdf_docx", "pdf_xlsx", "pdf_pptx",
+    "pdf_image", "image_transform", "docx_render", "xlsx_render",
+    "pptx_render", "website_capture", "html_capture",
+]
+
+
 class CreditQuote(TypedDict):
     replayEnabled: bool
     id: str
-    kind: Literal['code.qr', 'code.barcode', 'pdf.info', 'pdf.render', 'pdf.merge', 'pdf.extract', 'image.transform', 'remote.fetch', 'docx.render', 'xlsx.render', 'pptx.render', 'website.capture']
+    kind: ProcessingKind
     units: int
     credits: int
     unitCost: int
@@ -253,17 +295,17 @@ class CreditQuote(TypedDict):
 
 
 class _CreditQuoteInputRequired(TypedDict):
-    kind: Literal['code.qr', 'code.barcode', 'pdf.info', 'pdf.render', 'pdf.merge', 'pdf.extract', 'image.transform', 'docx.render', 'xlsx.render', 'pptx.render', 'website.capture']
+    kind: QuoteKind
     units: int
 
 
 class CreditQuoteInput(_CreditQuoteInputRequired, total=False):
-    remote: Literal[True, False]
+    remote: bool
 
 
 class ProcessingStatus(TypedDict):
     id: str
-    kind: Literal['code.qr', 'code.barcode', 'pdf.info', 'pdf.render', 'pdf.merge', 'pdf.extract', 'image.transform', 'remote.fetch', 'docx.render', 'xlsx.render', 'pptx.render', 'website.capture']
+    kind: ProcessingKind
     state: Literal['running', 'completed', 'failed']
     resultExpiresAt: str
     hasResult: bool
@@ -271,14 +313,14 @@ class ProcessingStatus(TypedDict):
 
 
 class ProcessingLookupInput(TypedDict):
-    kind: Literal['code.qr', 'code.barcode', 'pdf.info', 'pdf.render', 'pdf.merge', 'pdf.extract', 'image.transform', 'remote.fetch', 'docx.render', 'xlsx.render', 'pptx.render', 'website.capture']
+    kind: ProcessingKind
     key: str
 
 
 class ToolArtifact(TypedDict):
     _id: str
     projectId: str
-    kind: Literal['qr', 'barcode', 'pdf_render', 'pdf_merge', 'pdf_extract', 'image_transform', 'docx_render', 'xlsx_render', 'pptx_render', 'website_capture']
+    kind: ArtifactKind
     displayName: str
     status: Literal['ready', 'deleting']
     bytes: int
@@ -329,10 +371,12 @@ class ProcessingOptions(TypedDict, total=False):
     idempotencyKey: str
     quoteId: str
 
+
 class ArtifactSaveInput(TypedDict):
-    kind: Literal['qr', 'barcode', 'pdf_render', 'pdf_merge', 'pdf_extract', 'image_transform']
+    kind: ArtifactKind
     displayName: str
     contentType: str
+
 
 class ScanQuery(TypedDict, total=False):
     days: int
